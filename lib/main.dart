@@ -16,9 +16,7 @@ bool readYesNo(String prompt) {
 }
 
 int? readBikeCode() {
-  // TODO: Prompt for a bike code and parse the input.
-  // Until this is filled in, the starter takes the safe exit.
-  return 0;
+  return int.tryParse(read('Bike code: '));
 }
 
 int? hourlyRate(int? code) {
@@ -26,7 +24,7 @@ int? hourlyRate(int? code) {
     case 1:
       return 7000;
     case 2:
-      return 10000; // Check this rate against the brief.
+      return 12000;
     default:
       return null;
   }
@@ -39,7 +37,9 @@ String money(num cents) => 'PHP ${(cents / 100).toStringAsFixed(2)}';
 double readCash(int payable) {
   while (true) {
     final cash = double.tryParse(read('Cash payment: '));
-    if (cash != null) return cash; // A parsed amount can still be invalid.
+    if (cash != null && cash.isFinite && (cash * 100).round() >= payable) {
+      return cash;
+    }
     print('Enter a valid payment at least equal to ${money(payable)}.');
   }
 }
@@ -66,7 +66,8 @@ void main() {
 
     while (true) {
       print('Rental menu');
-      // TODO: Display each bike code, name, and hourly rate from the brief.
+      print('1 Standard PHP 70.00');
+      print('2 Cargo PHP 120.00');
       print('0 Finish booking');
       final code = readBikeCode();
       if (code == 0) break;
@@ -76,7 +77,7 @@ void main() {
         continue;
       }
       var hours = int.tryParse(read('Hours: '));
-      while (hours == null || hours < 1) {
+      while (hours == null || hours < 1 || hours > 8) {
         hours = int.tryParse(read('Enter a whole number from 1 to 8: '));
       }
       bikeCount++;
@@ -92,13 +93,13 @@ void main() {
       final payable = net + service;
       final cash = readCash(payable);
 
-      // TODO: Count this booking after payment succeeds.
+      bookings++;
       bikes += bikeCount;
       rentalHours += hoursBooked;
       grossRentals += gross;
       discounts += discount;
       serviceCharges += service;
-      collections += gross;
+      collections += payable;
       if (payable > highest) highest = payable;
 
       print('\nBooking $bookings | $customer');
